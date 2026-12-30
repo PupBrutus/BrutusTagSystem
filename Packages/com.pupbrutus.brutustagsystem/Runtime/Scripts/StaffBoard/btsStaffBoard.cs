@@ -80,7 +80,7 @@ public class btsStaffBoard : UdonSharpBehaviour
     private int _atlasTries;
     private VRCImageDownloader _imageDownloader;
 
-    private float _lastTick = -100f;
+    private bool _tickPending; // a _Tick is scheduled; only one refresh loop runs at a time
     private VRCPlayerApi[] _playerBuffer = new VRCPlayerApi[100];
 
     // Per view. Only views that have started are ever called: a view on an object that has never been active (the
@@ -145,9 +145,9 @@ public class btsStaffBoard : UdonSharpBehaviour
             }
         }
         // One refresh loop at a time; start a new one if the old one stopped
-        if (Time.realtimeSinceStartup - _lastTick > refreshInterval * 3f)
+        if (!_tickPending)
         {
-            _lastTick = Time.realtimeSinceStartup;
+            _tickPending = true;
             SendCustomEventDelayedSeconds(nameof(_Tick), refreshInterval);
         }
     }
@@ -160,6 +160,7 @@ public class btsStaffBoard : UdonSharpBehaviour
 
     public void _Tick()
     {
+        _tickPending = false;
         bool anyOpen = false;
         for (int v = 0; v < views.Length; v++)
         {
@@ -168,8 +169,8 @@ public class btsStaffBoard : UdonSharpBehaviour
             else _viewOpen[v] = false;
         }
         if (!anyOpen) return; // loop stops; the next view that opens starts it again
-        _lastTick = Time.realtimeSinceStartup;
         if (loaded) _DrawOpen();
+        _tickPending = true;
         SendCustomEventDelayedSeconds(nameof(_Tick), refreshInterval);
     }
 
