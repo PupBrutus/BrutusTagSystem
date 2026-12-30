@@ -115,6 +115,8 @@ The list must be the same on every client (inspector names, or a list each clien
 
 `btsStaffBoard` shows a list of people (your staff, or any team) with their title and picture, which of them are in this instance and, with the zone filter, where. It's a display only, not proof of who is staff: that's the auto tag's job.
 
+The quickest start is the **[BTS Staff List Template](https://github.com/PupBrutus/BTS-StaffList-Template)**: click *Use this template*, edit the staff names, titles and pictures, and GitHub Pages publishes the staff list (for AccessTXL and `btsAccessTagSource`) plus `board.txt` and `atlas.png` for you. To host the files yourself instead:
+
 1. Host two files on a web host VRChat allows for untrusted URLs (for example GitHub Pages, `*.github.io`):
    - `board.txt`: first line `BTSBOARD<TAB>1<TAB>8` (the last number is the picture grid size), then one line per person in the order to show them: `display name<TAB>title<TAB>picture cell<TAB>shown name`. *Display name* must match VRChat exactly; *shown name* is optional and is what the board prints (use it to swap symbols your font doesn't have). *Picture cell* is -1 for no picture.
    - `atlas.png`: all pictures in one square grid (8 x 8 above), cell 0 at the top left, then left to right, top to bottom. One image download for everyone.
@@ -153,6 +155,8 @@ The demo scene is a generic test location for every feature. Upload it as a priv
 |---|---|
 | Spawn (blue floor, zone 1) | The tag menu and height slider. Rejoin and your picks and height come back (persistence). The **Tag mirror** toggle: your own tag shows only while the mirror is on |
 | Zone 2 (orange room) | One player each side of the doorway: within 15 m of each other, but each player's tag is hidden for the other because they're in different zones. Step through and it shows |
+| Staff board (spawn, right wall) | Walk up to it: it refreshes while you stand in front. It reads the template repo's example data (`https://pupbrutus.github.io/BTS-StaffList-Template/`), shows who of them is in the instance and in which zone (*Zone Names*: Spawn, Side room). Players need **Allow Untrusted URLs** on |
+| Staff tag | `Staff List (auto tag)` gives tag 31 (Staff) to the names on it; in ClientSim that's the local player. Swap the `btsAutoTagList` for a `btsAccessTagSource` to read an AccessTXL list instead |
 | Distance lane (behind spawn) | Stand on the dark pad; another player walks down the lane. Gates at 15, 30 and 60 m match `nearDistance`, `midDistance` and `maxTagDistance`: past 15 m their tag moves every 2nd frame, past 30 m every 3rd, past 60 m it hides |
 
 The **status boards** (spawn, lane, zone 2) show your zone, whether your own tag is visible, and for each other player: distance, zone, and whether their tag is hidden (and why) or how often it moves. `btsDemoStatusBoard` only reads state and is for this scene only; your world doesn't need it.

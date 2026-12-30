@@ -14,6 +14,7 @@ Upgrading from 3.0: add Texelsaur's TXL listing to the VCC (`https://vrctxl.gith
 - `btsAccessTagSource`: an auto tag source built on AccessTXL user lists (remote and inspector lists). Retries remote lists that failed to load; never accepts the keypad (dynamic) list.
 - Staff board (`btsStaffBoard`, `btsStaffBoardView`): a downloaded list of people with titles and pictures, showing who is in this instance and where. Displays only refresh while open.
 - `btsZoneMap` > *Zone Names*, for showing zone names (used by the staff board).
+- [BTS Staff List Template](https://github.com/PupBrutus/BTS-StaffList-Template): a GitHub template repo that publishes a staff list and staff board data on GitHub Pages. The demo scene has a staff board reading its example data.
 
 ### Changed
 - Requires TXL - CommonTXL 2.1.1+ and TXL - AccessTXL 1.3.0+ (`vpmDependencies`; the runtime assembly references them).
