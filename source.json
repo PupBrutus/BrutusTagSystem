@@ -6,7 +6,7 @@
     "name": "Pup Brutus",
     "url": "https://github.com/PupBrutus"
   },
-  "description": "A VRChat world prefab: players pick tags from a menu and they show above their heads, saved with VRChat persistence.",
+  "description": "A VRChat world prefab: players pick tags from a menu and they show above their heads, saved with VRChat persistence. Also add the TXL listing (https://vrctxl.github.io/VPM/index.json): BTS 3.1+ needs CommonTXL and AccessTXL.",
   "infoLink": {
     "url": "https://github.com/PupBrutus/BrutusTagSystem",
     "text": "View on GitHub"

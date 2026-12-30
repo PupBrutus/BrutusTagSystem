@@ -6,12 +6,14 @@ A VRChat world prefab that lets players choose tags (pronouns, interests, ice-br
 
 ## Install
 
-Requires Unity 2022.3 and the VRChat Worlds SDK 3.10.5 or later.
+Requires Unity 2022.3, the VRChat Worlds SDK 3.10.5 or later, and (from 3.1.0) Texelsaur's TXL - CommonTXL 2.1.1+ and TXL - AccessTXL 1.3.0+, from the [TXL listing](https://vrctxl.github.io/VPM/).
 
-- **Creator Companion:** open the [listing page](https://pupbrutus.github.io/BrutusTagSystem/) and click **Add to VCC** (or add `https://pupbrutus.github.io/BrutusTagSystem/index.json` in Settings > Packages > Add Repository), then add *Brutus Tag System* to your project.
-- **.unitypackage:** download it from [Releases](https://github.com/PupBrutus/BrutusTagSystem/releases) and import it.
+- **Creator Companion:** add both listings: open the [BTS listing page](https://pupbrutus.github.io/BrutusTagSystem/) and click **Add to VCC** (or add `https://pupbrutus.github.io/BrutusTagSystem/index.json` in Settings > Packages > Add Repository), and add `https://vrctxl.github.io/VPM/index.json` the same way. Then add *Brutus Tag System* to your project; the VCC installs CommonTXL and AccessTXL with it.
+- **.unitypackage:** install CommonTXL and AccessTXL first, then download the .unitypackage from [Releases](https://github.com/PupBrutus/BrutusTagSystem/releases) and import it.
 
-Then follow the **[setup guide](Packages/com.pupbrutus.brutustagsystem/README.md)**: placing the prefab, adding your own tags, visibility and zone options, and upgrading from 2.x.
+For a staff list, staff tag and staff board hosted on GitHub Pages, start from the [BTS Staff List Template](https://github.com/PupBrutus/BTS-StaffList-Template).
+
+Then follow the **[setup guide](Packages/com.pupbrutus.brutustagsystem/README.md)**: placing the prefab, adding your own tags, visibility and zone options, the auto tag and staff board, and upgrading.
 
 ## This repository
 
