@@ -3,9 +3,12 @@
     "rootNamespace": "",
     "references": [
         "VRC.Udon",
+        "VRC.Udon.Serialization.OdinSerializer",
         "UdonSharp.Runtime",
         "UnityEngine.UI",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "com.texelsaur.common",
+        "com.texelsaur.access"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

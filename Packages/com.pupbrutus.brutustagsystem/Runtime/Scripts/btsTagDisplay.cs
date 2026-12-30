@@ -86,6 +86,21 @@ public class btsTagDisplay : UdonSharpBehaviour
     [Tooltip("The tag mirror's mirror object. Your own tag only shows (and only moves) while it is on; you can't see it above your head otherwise.")]
     public GameObject tagMirror;
 
+    // Display only: an extra tag every client adds on top for players a scene list accepts (for example staff).
+    // It is never saved in the player's tags, so it never counts toward Max Tags and nobody can pick it.
+    [Header("Auto tag")]
+    [Tooltip("Optional. The script that decides who gets the auto tag: btsAutoTagList (a list of display names), or your own " +
+             "script with the same variables and event (see the README). Empty: no auto tag.")]
+    public UdonBehaviour autoTagSource;
+    [Tooltip("Tag id (position in the tag config) to add on top for players the source accepts. It can't be picked from the menu. -1: off")]
+    public int autoTagId = -1;
+
+    // PlayerData key: true while the player has switched their own auto tag off (btsUiManager's auto tag toggle)
+    public const string AutoTagHiddenKey = "bts.autoTagHidden";
+
+    private bool _autoTag;
+    private int _autoTagSourceVersion = -1;
+
     private bool _hasTags;
     private bool _visible = true;
     private int _tier = 1;
@@ -116,9 +131,37 @@ public class btsTagDisplay : UdonSharpBehaviour
 
     public override void OnPlayerRestored(VRCPlayerApi player)
     {
-        if (!player.isLocal || !Networking.IsOwner(gameObject)) return;
-        restored = true;
-        deserializePlayerData();
+        if (!Utilities.IsValid(player)) return;
+        if (player.isLocal && Networking.IsOwner(gameObject))
+        {
+            restored = true;
+            deserializePlayerData();
+            return;
+        }
+        // This tag's owner (someone else) finished joining here. The auto tag was first checked as soon as this object
+        // started, which can be before its owner was ready, and the source's list version never changes again on a
+        // client that loaded it long ago, so check once more now.
+        if (Networking.IsOwner(player, gameObject)) _RecheckAutoTag();
+    }
+
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        _RecheckAutoTag();
+    }
+
+    // Re-reads the owner and rebuilds only if the auto tag answer changed
+    private void _RecheckAutoTag()
+    {
+        if (autoTagId < 0) return;
+        ownerPlayer = Networking.GetOwner(gameObject);
+        if (_ShouldShowAutoTag() != _autoTag) deserializePlayerData();
+    }
+
+    // The owner switched their auto tag on or off (PlayerData reaches every client)
+    public override void OnPlayerDataUpdated(VRCPlayerApi player, PlayerData.Info[] infos)
+    {
+        if (autoTagId < 0 || !Utilities.IsValid(player) || player != ownerPlayer) return;
+        if (_ShouldShowAutoTag() != _autoTag) deserializePlayerData();
     }
 
     public void deserializePlayerData() 
@@ -185,10 +228,21 @@ public class btsTagDisplay : UdonSharpBehaviour
             _activeTags = null;
         }
 
-        // Reset the _activeTags array
-        _activeTags = new GameObject[_userTagList.Count];
-        int[] tagIds = new int[_userTagList.Count];
+        // Reset the _activeTags array. Slot 0 is the auto tag (top of the stack), then the picked tags.
+        _autoTag = _ShouldShowAutoTag();
+        _activeTags = new GameObject[_userTagList.Count + 1];
+        int[] tagIds = new int[_userTagList.Count + 1];
         int builtCount = 0;
+
+        if (_autoTag)
+        {
+            GameObject autoTagObject = Instantiate(_tagTemplates[autoTagId], LayoutPanel.transform);
+            autoTagObject.name = autoTagId.ToString();
+            autoTagObject.SetActive(true);
+            _activeTags[0] = autoTagObject;
+            tagIds[0] = autoTagId;
+            builtCount++;
+        }
 
         for (int i = 0; i < _userTagList.Count; i++)
         {
@@ -196,12 +250,14 @@ public class btsTagDisplay : UdonSharpBehaviour
             int intTagName;
             if (int.TryParse(tagName.String, out intTagName) && intTagName >= 0 && intTagName < _tagTemplates.Length)
             {
+                // The auto tag only comes from the source, never from saved tags
+                if (intTagName == autoTagId) continue;
                 GameObject tagObject = _tagTemplates[intTagName];
                 GameObject newTagObject = Instantiate(tagObject, LayoutPanel.transform);
                 newTagObject.name = tagName.String;
                 newTagObject.SetActive(true);
-                _activeTags[i] = newTagObject;
-                tagIds[i] = intTagName;
+                _activeTags[i + 1] = newTagObject;
+                tagIds[i + 1] = intTagName;
                 builtCount++;
                 //Debug.Log("Instantiated and activated tag: " + tagName.String);
             }
@@ -232,6 +288,14 @@ public class btsTagDisplay : UdonSharpBehaviour
 
     public override void PostLateUpdate()
     {
+        bool checkNow = Time.time >= _nextVisibilityCheck;
+        if (checkNow)
+        {
+            _nextVisibilityCheck = Time.time + visibilityCheckInterval;
+            // Before the early return below: a player with no picked tags can still get the auto tag
+            _CheckAutoTagSource();
+        }
+
         // Nothing to draw: no valid tag data, or an empty tag list
         if (!active || !_hasTags)
         {
@@ -239,9 +303,8 @@ public class btsTagDisplay : UdonSharpBehaviour
             return;
         }
 
-        if (Time.time >= _nextVisibilityCheck)
+        if (checkNow)
         {
-            _nextVisibilityCheck = Time.time + visibilityCheckInterval;
             bool show = _DecideVisibility();
             if (show != _visible)
             {
@@ -261,6 +324,36 @@ public class btsTagDisplay : UdonSharpBehaviour
     public void _RecheckVisibility()
     {
         _nextVisibilityCheck = 0f;
+    }
+
+    // The source's list can arrive or change after this tag was built (a downloaded list takes a few seconds), so
+    // rebuild when its version changes and the answer for this player changed. One variable read per check.
+    private void _CheckAutoTagSource()
+    {
+        if (autoTagId < 0 || !Utilities.IsValid(autoTagSource)) return;
+        int version = (int)autoTagSource.GetProgramVariable("btsListVersion");
+        if (version == _autoTagSourceVersion) return;
+        _autoTagSourceVersion = version;
+        if (_ShouldShowAutoTag() != _autoTag) deserializePlayerData();
+    }
+
+    // The owner is on the source's list and hasn't switched their auto tag off
+    private bool _ShouldShowAutoTag()
+    {
+        if (autoTagId < 0 || autoTagId >= _tagTemplates.Length || !Utilities.IsValid(autoTagSource)) return false;
+        if (!Utilities.IsValid(ownerPlayer)) return false;
+        bool hidden;
+        if (PlayerData.TryGetBool(ownerPlayer, AutoTagHiddenKey, out hidden) && hidden) return false;
+        return _SourceAccepts(autoTagSource, ownerPlayer);
+    }
+
+    // The auto tag source contract: set btsCheckPlayer, send _BtsCheck, read btsCheckResult
+    public static bool _SourceAccepts(UdonBehaviour source, VRCPlayerApi player)
+    {
+        if (!Utilities.IsValid(source) || !Utilities.IsValid(player)) return false;
+        source.SetProgramVariable("btsCheckPlayer", player);
+        source.SendCustomEvent("_BtsCheck");
+        return (bool)source.GetProgramVariable("btsCheckResult");
     }
 
     // Same zone, within range, and the update tier for this tag. Your own tag shows only while the tag mirror is on.
