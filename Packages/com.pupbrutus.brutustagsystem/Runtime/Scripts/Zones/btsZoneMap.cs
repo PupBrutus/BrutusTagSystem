@@ -12,6 +12,8 @@ public class btsZoneMap : UdonSharpBehaviour
     public Transform[] markers;
     [Tooltip("Zone id for each marker, same order as Markers")]
     public int[] markerZone;
+    [Tooltip("Optional. Display name for each zone id (element 0 = unknown), shown by btsStaffBoard as where someone is")]
+    public string[] zoneNames = new string[0];
     [Tooltip("Farther than this from every marker counts as unknown (0)")]
     public float maxMarkerDistance = 80f;
 

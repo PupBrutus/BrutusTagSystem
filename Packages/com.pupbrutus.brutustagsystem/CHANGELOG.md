@@ -2,6 +2,26 @@
 
 All notable changes to Brutus Tag System. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.1.0]
+
+Upgrading from 3.0: add Texelsaur's TXL listing to the VCC (`https://vrctxl.github.io/VPM/index.json`) (or install CommonTXL and AccessTXL before the .unitypackage), then install the update. Nothing changes until you set an auto tag; saved tags and sync are untouched.
+
+### Added
+- Auto tag: `btsTagDisplay` > *Auto Tag Source* and *Auto Tag Id* add one tag on top, automatically, for players on a list (for example staff). It is never saved in the player's tags and doesn't count toward `Max Tags`; every client checks the list itself, so saved or modded tag lists can't fake it.
+- `btsAutoTagList`: an auto tag source with display names in the inspector. Your own scripts can be sources too (see the README).
+- Optional auto tag toggle on `TagUIManager` (*Auto Tag Toggle*): players on the list can switch their own auto tag off and on. Saved in VRChat PlayerData (`bts.autoTagHidden`).
+- `Example Tags/Staff.png`, appended to the example config as tag 31; the demo scene shows it as an auto tag.
+- `btsAccessTagSource`: an auto tag source built on AccessTXL user lists (remote and inspector lists). Retries remote lists that failed to load; never accepts the keypad (dynamic) list.
+- Staff board (`btsStaffBoard`, `btsStaffBoardView`): a downloaded list of people with titles and pictures, showing who is in this instance and where. Displays only refresh while open.
+- `btsZoneMap` > *Zone Names*, for showing zone names (used by the staff board).
+- [BTS Staff List Template](https://github.com/PupBrutus/BTS-StaffList-Template): a GitHub template repo that publishes a staff list and staff board data on GitHub Pages. The demo scene has a staff board reading its example data.
+
+### Changed
+- Requires TXL - CommonTXL 2.1.1+ and TXL - AccessTXL 1.3.0+ (`vpmDependencies`; the runtime assembly references them).
+
+### Fixed
+- A player's auto tag could stay missing on clients that started their tag object before that player finished joining. It is now checked again when the owner is restored and when ownership changes.
+
 ## [3.0.0]
 
 Upgrading from 2.x: follow "Upgrading from 2.x" in the README. Saved tags carry over.

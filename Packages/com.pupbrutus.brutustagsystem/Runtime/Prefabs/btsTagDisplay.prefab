@@ -49,7 +49,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   serializationData:
-    SerializedFormat: 0
+    SerializedFormat: 2
     SerializedBytes: 
     ReferencedUnityObjects: []
     SerializedBytesString: 
@@ -104,6 +104,8 @@ MonoBehaviour:
   midDistance: 30
   visibilityCheckInterval: 0.5
   tagMirror: {fileID: 0}
+  autoTagSource: {fileID: 0}
+  autoTagId: -1
 --- !u!114 &7627277517048116467
 MonoBehaviour:
   m_ObjectHideFlags: 0

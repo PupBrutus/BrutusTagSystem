@@ -760,6 +760,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: tag_31_31
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1768
+        width: 256
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00000000000000000800000000000000
+      internalID: 0
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -795,6 +816,7 @@ TextureImporter:
       tag_29_29: 2047414930722612802
       tag_2_2: 2557496880501589635
       tag_30_30: 4192855414779786093
+      tag_31_31: 0
       tag_3_3: 2011655518146446519
       tag_4_4: -7931681837464685347
       tag_5_5: 8654545085342056115
