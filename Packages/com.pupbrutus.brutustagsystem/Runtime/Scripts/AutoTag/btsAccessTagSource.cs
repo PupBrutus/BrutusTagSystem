@@ -11,7 +11,9 @@ using VRC.Udon;
 //
 // Never AccessControlDynamicUserList (the keypad / runtime-granted list) and never an AccessControl itself: a leaked
 // keypad code must not let someone wear a tag that tells other players they are trusted, and an AccessControl also
-// lets the instance owner in. OnValidate removes a dynamic list if one is dragged in.
+// lets the instance owner in. At runtime only lists whose exact type is AccessControlRemoteUserList or
+// AccessControlUserList are used (AccessControlDynamicUserList is a subclass of AccessControlUserList, so this checks the
+// exact type); anything else is ignored with a warning. OnValidate also removes a dynamic list if one is dragged in.
 //
 // Every client checks its own downloaded copy, so a saved or modded tag list can't fake it, and someone removed from
 // the remote list loses the tag the next time the list loads.
@@ -38,15 +40,32 @@ public class btsAccessTagSource : UdonSharpBehaviour
     [System.NonSerialized] public int btsListVersion = 1;
 
     private int _retryAttempts;
+    // Lists that passed the exact-type check in Start; _BtsCheck and the retry only use these
+    private AccessControlUserSource[] _trusted = new AccessControlUserSource[0];
 
     void Start()
     {
-        // A remote list raises this when its download arrives (a few seconds after joining) or refreshes
+        long remoteType = GetUdonTypeID<AccessControlRemoteUserList>();
+        long staticType = GetUdonTypeID<AccessControlUserList>();
+        int count = 0;
+        AccessControlUserSource[] trusted = new AccessControlUserSource[lists.Length];
         foreach (AccessControlUserSource list in lists)
         {
-            if (Utilities.IsValid(list))
-                list._Register(AccessControlUserSource.EVENT_REVALIDATE, this, nameof(_OnListChanged));
+            if (!Utilities.IsValid(list)) continue;
+            long type = list.GetUdonTypeID();
+            if (type != remoteType && type != staticType)
+            {
+                Debug.LogWarning("[btsAccessTagSource] " + list.name + " is not an AccessControlRemoteUserList or " +
+                                 "AccessControlUserList; it can't grant the auto tag and is ignored.");
+                continue;
+            }
+            trusted[count++] = list;
+            // A remote list raises this when its download arrives (a few seconds after joining) or refreshes
+            list._Register(AccessControlUserSource.EVENT_REVALIDATE, this, nameof(_OnListChanged));
         }
+        _trusted = new AccessControlUserSource[count];
+        System.Array.Copy(trusted, _trusted, count);
+        btsListVersion++;
         if (retryMaxAttempts > 0) SendCustomEventDelayedSeconds(nameof(_RetryEmptyRemoteLists), retryFirstDelay);
     }
 
@@ -59,7 +78,7 @@ public class btsAccessTagSource : UdonSharpBehaviour
     public void _RetryEmptyRemoteLists()
     {
         bool anyEmpty = false;
-        foreach (AccessControlUserSource list in lists)
+        foreach (AccessControlUserSource list in _trusted)
         {
             if (!Utilities.IsValid(list)) continue;
             UdonBehaviour listBehaviour = (UdonBehaviour)(Component)list;
@@ -81,7 +100,7 @@ public class btsAccessTagSource : UdonSharpBehaviour
     {
         btsCheckResult = false;
         if (!Utilities.IsValid(btsCheckPlayer)) return;
-        foreach (AccessControlUserSource list in lists)
+        foreach (AccessControlUserSource list in _trusted)
         {
             if (Utilities.IsValid(list) && list._ContainsPlayer(btsCheckPlayer))
             {
