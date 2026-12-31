@@ -71,9 +71,10 @@ public class btsStaffBoardView : UdonSharpBehaviour
         if (openWhileEnabled) _Open();
     }
 
+    // Always close: a disabled display can't be seen, and a zone display gets no trigger exit once it's off.
     void OnDisable()
     {
-        if (openWhileEnabled) _Close();
+        if (isOpen) _Close();
     }
 
     public override void OnPlayerTriggerEnter(VRCPlayerApi player)
