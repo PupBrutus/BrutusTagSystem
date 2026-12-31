@@ -1311,8 +1311,9 @@ MonoBehaviour:
     - Name: tooltip
       Entry: 1
       Data: 'Optional. The script that decides who gets the auto tag: btsAutoTagList
-        (a list of display names), or your own script with the same variables and
-        event (see the README). Empty: no auto tag.'
+        (a list of display names), btsAccessTagSource (AccessTXL lists), or your own
+        script with the same variables and event (see the README). Empty: no auto
+        tag.'
     - Name: 
       Entry: 8
       Data: 

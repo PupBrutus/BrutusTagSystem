@@ -26,7 +26,7 @@ using VRC.Udon.Common.Interfaces;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class btsStaffBoard : UdonSharpBehaviour
 {
-    [Header("Data (must be on a host VRChat allows for untrusted URLs, such as *.github.io)")]
+    [Header("Data (use a host on VRChat's allowlist, such as *.github.io; others need Allow Untrusted URLs)")]
     public VRCUrl boardUrl;
     public VRCUrl atlasUrl;
     [Tooltip("Seconds after world start before downloading the board text. VRChat loads one text file every 5 s, " +

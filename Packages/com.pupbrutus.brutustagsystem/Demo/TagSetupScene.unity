@@ -935,7 +935,7 @@ MonoBehaviour:
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 0
   Reliable: 0
-  _syncMethod: 0
+  _syncMethod: 1
   serializedProgramAsset: {fileID: 11400000, guid: 11ed77f04b9a0d247b08044c0b7d7dd2,
     type: 2}
   programSource: {fileID: 11400000, guid: d18acfee62d1ba64eae8e40ebf6deb7e, type: 2}
@@ -9585,7 +9585,7 @@ MonoBehaviour:
   SynchronizePosition: 0
   AllowCollisionOwnershipTransfer: 0
   Reliable: 0
-  _syncMethod: 0
+  _syncMethod: 1
   serializedProgramAsset: {fileID: 11400000, guid: 9fcf1a1e4a6ee284b952a6be226815dc,
     type: 2}
   programSource: {fileID: 11400000, guid: 8df82bd6c625dcf49b55afea9629334e, type: 2}
@@ -15228,6 +15228,14 @@ MonoBehaviour:
     - VRC.Udon.UdonBehaviour
   - gameObject: {fileID: 1075495206}
     ID: 81
+    SerializedTypeNames:
+    - VRC.Udon.UdonBehaviour
+  - gameObject: {fileID: 1449318469}
+    ID: 82
+    SerializedTypeNames:
+    - VRC.Udon.UdonBehaviour
+  - gameObject: {fileID: 76439450}
+    ID: 83
     SerializedTypeNames:
     - VRC.Udon.UdonBehaviour
   portraitCameraPositionOffset: {x: 0, y: 0, z: 0}

@@ -92,7 +92,8 @@ MonoBehaviour:
       Data: 5|UnityEngine.HeaderAttribute, UnityEngine.CoreModule
     - Name: header
       Entry: 1
-      Data: Data (must be on a host VRChat allows for untrusted URLs, such as *.github.io)
+      Data: 'Data (use a host on VRChat''s allowlist, such as *.github.io; others need
+        Allow Untrusted URLs)'
     - Name: 
       Entry: 8
       Data: 
