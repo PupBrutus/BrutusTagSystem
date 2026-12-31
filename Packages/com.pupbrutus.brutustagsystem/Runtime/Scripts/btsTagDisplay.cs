@@ -89,7 +89,7 @@ public class btsTagDisplay : UdonSharpBehaviour
     // Display only: an extra tag every client adds on top for players a scene list accepts (for example staff).
     // It is never saved in the player's tags, so it never counts toward Max Tags and nobody can pick it.
     [Header("Auto tag")]
-    [Tooltip("Optional. The script that decides who gets the auto tag: btsAutoTagList (a list of display names), or your own " +
+    [Tooltip("Optional. The script that decides who gets the auto tag: btsAutoTagList (a list of display names), btsAccessTagSource (AccessTXL lists), or your own " +
              "script with the same variables and event (see the README). Empty: no auto tag.")]
     public UdonBehaviour autoTagSource;
     [Tooltip("Tag id (position in the tag config) to add on top for players the source accepts. It can't be picked from the menu. -1: off")]
