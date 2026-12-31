@@ -9,9 +9,8 @@ Credit is appreciated but not required (MIT licence). Thanks to [PlayerBush001](
 ## Requirements
 
 - Unity 2022.3 (the VRChat version)
-- VRChat Worlds SDK 3.10.5 or later (includes UdonSharp). BTS uses PlayerObject persistence, which arrived in SDK 3.7.4; 3.0.0 was tested on 3.10.5 and 3.10.6.
-
-- TXL - CommonTXL 2.1.1 or later (`com.texelsaur.common`) and TXL - AccessTXL 1.3.0 or later (`com.texelsaur.access`), by Texelsaur. Required from 3.1.0: the AccessTXL auto tag source (`btsAccessTagSource`) is built on them. The VCC installs them with BTS once Texelsaur's TXL listing is added to your VCC ([TXL VPM packages](https://vrctxl.github.io/VPM/), listing URL `https://vrctxl.github.io/VPM/index.json`); with the .unitypackage, install them first.
+- VRChat Worlds SDK 3.10.5 or later (includes UdonSharp). BTS uses PlayerObject persistence, which arrived in SDK 3.7.4. 3.0.0 was tested on SDK 3.10.5 and 3.10.6; 3.1.0 on 3.10.6.
+- TXL - CommonTXL 2.1.1 or later (`com.texelsaur.common`) and TXL - AccessTXL 1.3.0 or later (`com.texelsaur.access`), by Texelsaur. Required from 3.1.0, even if you don't use an auto tag: BTS's scripts reference them, so it won't compile without them. They come from Texelsaur's TXL listing ([TXL VPM packages](https://vrctxl.github.io/VPM/), listing URL `https://vrctxl.github.io/VPM/index.json`). With that listing added, the VCC installs them with BTS; with the .unitypackage, install them first.
 
 No other packages are needed. (Versions before 2.0 needed CyanPlayerObjectPool; BTS no longer uses it.)
 
@@ -31,7 +30,7 @@ Upgrading from 2.x? Read [Upgrading from 2.x](#upgrading-from-2x) first.
 2. Right-click `BTS` > Prefab > **Unpack** (not *Unpack Completely*). Keep `btsTagDisplay` and `TagUIManager` as prefabs.
 3. Build & Test. The menu toggles tags; the slider sets their height. `Demo/TagSetupScene` shows a working setup.
 
-Out of the box BTS shows the 31 example tags. To use your own, see [Your own tags](#your-own-tags).
+Out of the box BTS has 31 example menu tags (ids 0–30), plus tag 31, `Staff`, for the [auto tag](#auto-tag-for-example-a-staff-tag) (it has no menu button). To use your own, see [Your own tags](#your-own-tags).
 
 **Things not to change**
 
@@ -96,7 +95,7 @@ An auto tag is added on top of the stack, automatically, for the players on a li
 1. Add the tag image to your tag config like any other tag (append it) and bake. Don't make a menu button for it. Note its tag id (its position in the config). The example config's last entry, `Example Tags/Staff.png`, is there for this; if you don't want an auto tag, you can delete that last entry before your world launches.
 2. Add the list, one of:
    - `Runtime/Scripts/AutoTag/btsAutoTagList` on an empty object, with the display names that get the tag, or
-   - `Runtime/Scripts/AutoTag/btsAccessTagSource` on an empty object, with your AccessTXL lists in *Lists*: an `AccessControlRemoteUserList` (a list each client downloads, for example from GitHub Pages) and/or an `AccessControlUserList` (inspector names, a fallback if the download fails). It re-requests remote lists that failed to load (AccessTXL doesn't retry by itself) and raises the list version when they arrive. It never accepts an `AccessControlDynamicUserList` (the keypad list) or an `AccessControl`: a leaked keypad code, or being instance owner, must not give anyone a tag that tells other players they're trusted. Keypad grants can still open staff-only areas; that's separate.
+   - `Runtime/Scripts/AutoTag/btsAccessTagSource` on an empty object, with your AccessTXL lists in *Lists*: an `AccessControlRemoteUserList` (a list each client downloads, for example from GitHub Pages) and/or an `AccessControlUserList` (inspector names, a fallback if the download fails). AccessTXL has a prefab of each in `Packages/TXL - AccessTXL/Runtime/Prefabs/User Lists/`: *Remote Whitelist* and *Static Whitelist*. On the remote list, set the URL and leave the format as one name per line; the [staff list template](https://github.com/PupBrutus/BTS-StaffList-Template) publishes a file in that format. It re-requests remote lists that failed to load (AccessTXL doesn't retry by itself) and raises the list version when they arrive. It never accepts an `AccessControlDynamicUserList` (the keypad list) or an `AccessControl`: a leaked keypad code, or being instance owner, must not give anyone a tag that tells other players they're trusted. Keypad grants can still open staff-only areas; that's separate.
 3. On `btsTagDisplay`, set *Auto Tag Source* to that object and *Auto Tag Id* to the tag id.
 4. Optional: let those players switch their own auto tag off and on. Add a UI Toggle to the tag menu, drag it into `TagUIManager` > *Auto Tag Toggle*, and set its *On Value Changed* to `UdonBehaviour.SendCustomEvent("_OnAutoTagToggleChanged")` on `TagUIManager`. Only players on the list see the toggle. Their choice is saved (VRChat PlayerData key `bts.autoTagHidden`) and every client respects it.
 
@@ -117,7 +116,7 @@ The list must be the same on every client (inspector names, or a list each clien
 
 The quickest start is the **[BTS Staff List Template](https://github.com/PupBrutus/BTS-StaffList-Template)**: click *Use this template*, edit the staff names, titles and pictures, and GitHub Pages publishes the staff list (for AccessTXL and `btsAccessTagSource`) plus `board.txt` and `atlas.png` for you. To host the files yourself instead:
 
-1. Host two files on a web host VRChat allows for untrusted URLs (for example GitHub Pages, `*.github.io`):
+1. Host two files on a host on VRChat's string and image loading allowlist, for example GitHub Pages (`*.github.io`). Files on other hosts (including `raw.githubusercontent.com`) only load for players who turned on **Allow Untrusted URLs**, and images must not redirect:
    - `board.txt`: first line `BTSBOARD<TAB>1<TAB>8` (the last number is the picture grid size), then one line per person in the order to show them: `display name<TAB>title<TAB>picture cell<TAB>shown name`. *Display name* must match VRChat exactly; *shown name* is optional and is what the board prints (use it to swap symbols your font doesn't have). *Picture cell* is -1 for no picture.
    - `atlas.png`: all pictures in one square grid (8 x 8 above), cell 0 at the top left, then left to right, top to bottom. One image download for everyone.
 2. Put `Runtime/Scripts/StaffBoard/btsStaffBoard` on an always-active object and set *Board Url* and *Atlas Url*. It downloads in the background after *Load Delay* (let your AccessTXL lists go first: VRChat loads one text file every 5 seconds), retries failures, and keeps the result for the session.
@@ -155,7 +154,7 @@ The demo scene is a generic test location for every feature. Upload it as a priv
 |---|---|
 | Spawn (blue floor, zone 1) | The tag menu and height slider. Rejoin and your picks and height come back (persistence). The **Tag mirror** toggle: your own tag shows only while the mirror is on |
 | Zone 2 (orange room) | One player each side of the doorway: within 15 m of each other, but each player's tag is hidden for the other because they're in different zones. Step through and it shows |
-| Staff board (spawn, right wall) | Walk up to it: it refreshes while you stand in front. It reads the template repo's example data (`https://pupbrutus.github.io/BTS-StaffList-Template/`), shows who of them is in the instance and in which zone (*Zone Names*: Spawn, Side room). Players need **Allow Untrusted URLs** on |
+| Staff board (spawn, right wall) | Walk up to it: it refreshes while you stand in front. It reads the template repo's example data (`https://pupbrutus.github.io/BTS-StaffList-Template/`), shows who of them is in the instance and in which zone (*Zone Names*: Spawn, Side room). `*.github.io` is on VRChat's allowlist, so it loads without **Allow Untrusted URLs** |
 | Staff tag | `Staff List (auto tag)` gives tag 31 (Staff) to the names on it; in ClientSim that's the local player. Swap the `btsAutoTagList` for a `btsAccessTagSource` to read an AccessTXL list instead |
 | Distance lane (behind spawn) | Stand on the dark pad; another player walks down the lane. Gates at 15, 30 and 60 m match `nearDistance`, `midDistance` and `maxTagDistance`: past 15 m their tag moves every 2nd frame, past 30 m every 3rd, past 60 m it hides |
 
@@ -172,9 +171,16 @@ The zone setup is the `btsZones` prefab with four markers: three for zone 1 (spa
 | `btsUiManager` | `TagUIManager` | Finds the local player's `btsTagDisplay`, holds `Max Tags`, forwards tag mirror changes |
 | `btsSlider` | the height slider | Writes the local player's tag height |
 | `btsZoneMap`, `btsPlayerZone` | `btsZones` (optional) | The zone filter above |
-| `btsAutoTagList` | any scene object (optional) | The display names that get the auto tag |
+| `btsAutoTagList` | any scene object (optional) | Auto tag source: the display names that get the auto tag |
+| `btsAccessTagSource` | any scene object (optional) | Auto tag source built on AccessTXL remote and static user lists; retries failed downloads |
+| `btsStaffBoard` | an always-active object (optional) | Downloads `board.txt` and `atlas.png`, tracks which listed people are in the instance and their zone |
+| `btsStaffBoardView` | each board display (optional) | Draws the board's rows; refreshes only while open |
 
 Editor only: `BtsTagMeshBaker` (the bake) and `BtsTagBakeConfig` (the tag config asset type).
+
+## Upgrading from 3.0
+
+Add Texelsaur's TXL listing to the VCC (`https://vrctxl.github.io/VPM/index.json`), then update BTS; the VCC adds CommonTXL and AccessTXL. With the .unitypackage, install CommonTXL and AccessTXL first, then import the new one. Nothing else changes until you set an auto tag: saved tags, sync and your tag config are untouched. Your own `TagBakeConfig` doesn't get the new `Staff` example tag; append it (or your own) if you want an auto tag.
 
 ## Upgrading from 2.x
 
@@ -182,13 +188,15 @@ Script, prefab and image GUIDs are unchanged, so your scene's BTS objects reconn
 
 1. Back up your project.
 2. Move any tag images you added out of `Assets/BrutusTagSystem` (for example to `Assets/BrutusTagSystem Tags/`).
-3. Delete `Assets/BrutusTagSystem`, then install 3.0.0 (VCC or .unitypackage). Don't install first, or Unity will see two copies of every file.
+3. Delete `Assets/BrutusTagSystem`, then install the current version (VCC or .unitypackage; from 3.1.0 add the TXL listing or install CommonTXL and AccessTXL first, see [Installing](#installing)). Don't install first, or Unity will see two copies of every file.
 4. Open your scene. In `Assets/BrutusTagSystem Tags/`, create an **empty** config: right-click > Create > Brutus Tag System > Tag Bake Config.
 5. Run **Tools > Brutus Tag System > Bake Tag Meshes**. With an empty config, the baker fills it from your scene's current tag templates in tag-id order, then bakes. Check the order, then save the scene. If it reports it can't read a tag (for example because BTS wasn't unpacked, so the old templates came from the prefab), fill the config by hand in tag-id order and bake again.
 6. If you use a tag mirror, make sure its reflect layers include **UI**, and optionally set `tagMirror` (see [Tag visibility](#tag-visibility)).
 
 ## Troubleshooting
 
+- **`The type or namespace name 'Texel' could not be found`** (or other compile errors after installing or updating): CommonTXL or AccessTXL is missing or too old. Add the TXL listing and install them (see [Installing](#installing)); in the VCC, use Manage Project to resolve missing packages.
+- **Auto tag or staff board stays empty:** the download failed or hasn't happened yet. Check the URL is the `*.github.io` one and opens in a browser, and allow for the delay (VRChat loads one text file and one image every 5 seconds for the whole world). Turn on *Debug Logging* on the AccessTXL list or `btsStaffBoard` and read the log.
 - **No tags appear:** check the scene has exactly one `btsTagDisplay` and that `btsTagSourceMesh` exists next to it; re-run the bake and save the scene.
 - **Wrong tag shows for a button:** the button's name must equal its position in the config.
 - **"More than one tag config under Assets":** keep one `TagBakeConfig` under `Assets/`.
